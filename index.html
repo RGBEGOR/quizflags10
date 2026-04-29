@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Викторина: страна и форма правления</title>
+
+  <style>
+    :root{
+      --bg:#0b0b0f;
+      --card:#1b1620;
+      --text:#f6eddc;
+      --muted:#c7b694;
+      --gold:#d7b46a;
+      --gold-2:#f2dfac;
+      --jade:#79a393;
+      --red:#b54646;
+      --line:rgba(215,180,106,.18);
+      --shadow:0 20px 50px rgba(0,0,0,.45);
+      --maxw:1920px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    html,body{
+      margin:0;
+      min-height:100%;
+    }
+
+    body{
+      font-family:"Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 12% 10%, rgba(121,163,147,.16), transparent 58%),
+        radial-gradient(900px 500px at 88% 12%, rgba(215,180,106,.14), transparent 56%),
+        linear-gradient(180deg, #0b0b0f 0%, #121018 45%, #17131b 100%);
+      overflow:hidden;
+      position:relative;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-80px;
+      pointer-events:none;
+      opacity:.09;
+      background-image:
+        linear-gradient(45deg, transparent 0 47%, rgba(215,180,106,.42) 47% 53%, transparent 53% 100%),
+        linear-gradient(-45deg, transparent 0 47%, rgba(215,180,106,.35) 47% 53%, transparent 53% 100%);
+      background-size:52px 52px;
+      mask-image:radial-gradient(circle at center, black 35%, transparent 90%);
+      animation:bgMove 24s linear infinite;
+    }
+
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,.22) 100%);
+      opacity:.9;
+    }
+
+    .app{
+      position:relative;
+      z-index:2;
+      width:min(var(--maxw), calc(100% - 10px));
+      height:calc(100vh - 10px);
+      margin:5px auto;
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:6px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:8px 12px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(27,22,32,.88), rgba(17,13,19,.82));
+      box-shadow:0 12px 30px rgba(0,0,0,.32);
+      backdrop-filter:blur(10px);
+      position:relative;
+      overflow:hidden;
+      animation:topDrop .7s ease both;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+
+    .seal{
+      width:34px;
+      height:34px;
+      flex:0 0 34px;
+      border-radius:50%;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(242,223,172,.95), rgba(215,180,106,.65) 40%, rgba(85,53,28,.95) 100%);
+      box-shadow:
+        0 0 0 2px rgba(215,180,106,.16),
+        0 0 22px rgba(215,180,106,.16),
+        inset 0 0 14px rgba(0,0,0,.28);
+      position:relative;
+      animation:sealGlow 3.5s ease-in-out infinite;
+    }
+
+    .seal::before{
+      content:"⚑";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      color:#432b16;
+      font-size:18px;
+      font-weight:900;
+    }
+
+    .brandText h1{
+      margin:0;
+      font-size:clamp(17px, 1.55vw, 27px);
+      line-height:1;
+      font-weight:950;
+      color:var(--gold-2);
+      white-space:nowrap;
+    }
+
+    .brandText .sub{
+      margin-top:3px;
+      font-size:clamp(9px, .75vw, 12px);
+      color:var(--muted);
+      letter-spacing:.1em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+
+    .controls{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      color:var(--text);
+      padding:8px 12px;
+      border-radius:12px;
+      font-size:13px;
+      font-weight:900;
+      cursor:pointer;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+      border:1px solid rgba(215,180,106,.18);
+      transition:
+        transform .15s ease,
+        border-color .15s ease,
+        opacity .15s ease,
+        background .15s ease,
+        box-shadow .15s ease;
+    }
+
+    button:hover{
+      transform:translateY(-1px);
+      border-color:rgba(242,223,172,.34);
+      background:linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.04));
+      box-shadow:0 8px 18px rgba(0,0,0,.25);
+    }
+
+    button:active{ transform:scale(.97); }
+
+    .btnPrimary{
+      background:linear-gradient(180deg, rgba(215,180,106,.28), rgba(109,44,44,.18));
+      color:var(--gold-2);
+    }
+
+    .btnDanger{
+      background:linear-gradient(180deg, rgba(181,70,70,.22), rgba(109,44,44,.16));
+    }
+
+    .stage{
+      min-height:0;
+      height:100%;
+    }
+
+    .arena{
+      position:relative;
+      width:100%;
+      height:100%;
+      min-height:0;
+      overflow:hidden;
+      border-radius:26px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(27,22,32,.9), rgba(15,12,18,.88));
+      box-shadow:var(--shadow);
+      isolation:isolate;
+      animation:arenaIn .75s ease both;
+    }
+
+    .arena::before{
+      content:"";
+      position:absolute;
+      inset:8px;
+      border:1px solid rgba(215,180,106,.14);
+      border-radius:20px;
+      pointer-events:none;
+      z-index:4;
+    }
+
+    .imageWrap{
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      background:
+        radial-gradient(900px 420px at 15% 16%, rgba(121,163,147,.13), transparent 58%),
+        radial-gradient(900px 420px at 85% 18%, rgba(215,180,106,.11), transparent 58%),
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    }
+
+    .mainImage{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      display:block;
+      filter:brightness(.8) sepia(.08) saturate(1);
+      transform:scale(1.01);
+      opacity:.98;
+      transition:
+        transform .85s ease,
+        filter .85s ease,
+        opacity .35s ease;
+    }
+
+    .arena.guessing .mainImage{
+      filter:brightness(.54) sepia(.16) saturate(.9) blur(1.2px);
+      transform:scale(1.045);
+      animation:slowZoom 5s ease both;
+    }
+
+    .arena.revealed .mainImage{
+      filter:brightness(.94) sepia(.03) saturate(1.06);
+      transform:scale(1);
+    }
+
+    .fallbackFlag{
+      position:absolute;
+      inset:0;
+      display:none;
+      place-items:center;
+      font-size:clamp(120px, 25vw, 330px);
+      background:
+        radial-gradient(circle at center, rgba(215,180,106,.08), transparent 55%),
+        linear-gradient(180deg, rgba(20,16,23,.92), rgba(11,10,14,.92));
+      text-shadow:0 24px 60px rgba(0,0,0,.45);
+    }
+
+    .fallbackFlag.show{
+      display:grid;
+    }
+
+    .shade{
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(7,7,10,.08), rgba(10,8,12,.18)),
+        linear-gradient(0deg, rgba(12,9,13,.78) 0%, rgba(12,9,13,.08) 38%, rgba(12,9,13,.15) 100%),
+        radial-gradient(circle at center, transparent 20%, rgba(0,0,0,.13) 100%);
+      pointer-events:none;
+      z-index:2;
+    }
+
+    .topOverlay{
+      position:absolute;
+      top:14px;
+      left:14px;
+      right:14px;
+      z-index:8;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      pointer-events:none;
+    }
+
+    .topLeft,
+    .topRight{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(10,9,12,.48);
+      border:1px solid rgba(215,180,106,.16);
+      color:var(--gold-2);
+      backdrop-filter:blur(8px);
+      font-weight:900;
+      box-shadow:0 10px 24px rgba(0,0,0,.18);
+      font-size:13px;
+    }
+
+    .pill small{
+      color:var(--muted);
+      font-size:11px;
+      margin-left:5px;
+      font-weight:800;
+    }
+
+    .bigCountdown{
+      position:absolute;
+      inset:0;
+      z-index:10;
+      display:grid;
+      place-items:center;
+      pointer-events:none;
+      opacity:0;
+      transform:scale(.9);
+      transition:opacity .25s ease, transform .25s ease;
+    }
+
+    .bigCountdown.show{
+      opacity:1;
+      transform:scale(1);
+    }
+
+    .countNumber{
+      width:clamp(180px, 21vw, 320px);
+      height:clamp(180px, 21vw, 320px);
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      font-family:Georgia, "Times New Roman", serif;
+      font-size:clamp(90px, 12vw, 190px);
+      font-weight:950;
+      color:var(--gold-2);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(242,223,172,.34), rgba(215,180,106,.14) 42%, rgba(109,44,44,.2) 100%);
+      border:1px solid rgba(242,223,172,.3);
+      box-shadow:
+        0 0 0 12px rgba(215,180,106,.045),
+        0 0 70px rgba(215,180,106,.24),
+        0 28px 70px rgba(0,0,0,.54);
+      text-shadow:
+        0 0 14px rgba(215,180,106,.38),
+        0 14px 36px rgba(0,0,0,.55);
+      animation:popTick .95s cubic-bezier(.2,.85,.2,1) both;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .countNumber::after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+      transform:rotate(25deg) translateX(-120%);
+      animation:shine 1s ease both;
+    }
+
+    /* ===== Центральная форма ответа ===== */
+
+    .guessFormOverlay{
+      position:absolute;
+      inset:0;
+      z-index:11;
+      display:grid;
+      place-items:center;
+      padding:20px;
+      opacity:0;
+      transform:translateY(14px) scale(.97);
+      filter:blur(8px);
+      pointer-events:none;
+      transition:
+        opacity .45s ease,
+        transform .45s cubic-bezier(.2,.85,.2,1),
+        filter .45s ease;
+    }
+
+    .guessFormOverlay.show{
+      opacity:1;
+      transform:translateY(0) scale(1);
+      filter:blur(0);
+      pointer-events:auto;
+    }
+
+    .guessFormCard{
+      width:min(720px, 96%);
+      padding:24px 26px;
+      border-radius:28px;
+      background:
+        radial-gradient(600px 220px at 15% 0%, rgba(121,163,147,.18), transparent 60%),
+        linear-gradient(180deg, rgba(20,16,23,.88), rgba(11,10,14,.78));
+      border:1px solid rgba(215,180,106,.24);
+      box-shadow:
+        0 24px 70px rgba(0,0,0,.48),
+        inset 0 0 0 1px rgba(255,255,255,.03);
+      backdrop-filter:blur(10px);
+      text-align:center;
+    }
+
+    .guessFormLabel{
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.16em;
+      text-transform:uppercase;
+      font-weight:950;
+      margin-bottom:8px;
+    }
+
+    .guessFormCard h2{
+      margin:0 0 16px;
+      color:var(--gold-2);
+      font-size:clamp(28px, 3vw, 48px);
+      line-height:1;
+    }
+
+    .guessFields{
+      display:grid;
+      gap:10px;
+      text-align:left;
+    }
+
+    .guessFields label{
+      display:grid;
+      gap:6px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:900;
+    }
+
+    .guessFields input{
+      width:100%;
+      border:none;
+      outline:none;
+      border-radius:16px;
+      padding:13px 14px;
+      background:rgba(255,255,255,.075);
+      border:1px solid rgba(215,180,106,.2);
+      color:var(--text);
+      font-size:17px;
+      font-weight:800;
+      box-shadow:inset 0 0 18px rgba(0,0,0,.18);
+    }
+
+    .guessFields input:focus{
+      border-color:rgba(242,223,172,.55);
+      box-shadow:
+        0 0 0 3px rgba(215,180,106,.11),
+        inset 0 0 18px rgba(0,0,0,.2);
+    }
+
+    .guessFields input::placeholder{
+      color:rgba(199,182,148,.58);
+    }
+
+    .guessHint{
+      margin:14px 0 0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.4;
+      font-weight:700;
+    }
+
+    .answerOverlay{
+      position:absolute;
+      left:18px;
+      right:18px;
+      bottom:18px;
+      z-index:12;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:14px;
+      align-items:end;
+      opacity:0;
+      transform:translateY(24px) scale(.97);
+      filter:blur(8px);
+      transition:
+        opacity .5s ease,
+        transform .5s cubic-bezier(.2,.85,.2,1),
+        filter .5s ease;
+      pointer-events:none;
+    }
+
+    .answerOverlay.show{
+      opacity:1;
+      transform:translateY(0) scale(1);
+      filter:blur(0);
+    }
+
+    .answerCard{
+      position:relative;
+      overflow:hidden;
+      background:
+        radial-gradient(600px 220px at 15% 0%, rgba(121,163,147,.18), transparent 60%),
+        linear-gradient(180deg, rgba(20,16,23,.88), rgba(11,10,14,.78));
+      border:1px solid rgba(215,180,106,.22);
+      border-radius:24px;
+      padding:22px 24px;
+      backdrop-filter:blur(9px);
+      box-shadow:0 18px 42px rgba(0,0,0,.34);
+    }
+
+    .answerCard::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(90deg, transparent, rgba(242,223,172,.09), transparent);
+      transform:translateX(-100%);
+    }
+
+    .answerOverlay.show .answerCard::before{
+      animation:answerLight 1.2s ease .15s both;
+    }
+
+    .answerLabel{
+      color:var(--muted);
+      font-size:13px;
+      letter-spacing:.15em;
+      text-transform:uppercase;
+      font-weight:950;
+      margin-bottom:9px;
+    }
+
+    .answerCountry{
+      font-size:clamp(44px, 6vw, 96px);
+      line-height:.95;
+      color:var(--gold-2);
+      font-weight:950;
+      text-shadow:
+        0 0 18px rgba(215,180,106,.18),
+        0 10px 26px rgba(0,0,0,.4);
+    }
+
+    .answerGov{
+      margin-top:12px;
+      font-size:clamp(23px, 2.5vw, 44px);
+      line-height:1.15;
+      color:var(--text);
+      font-weight:950;
+    }
+
+    .answerColony{
+      margin-top:10px;
+      font-size:clamp(19px, 1.7vw, 30px);
+      line-height:1.25;
+      color:var(--gold-2);
+      font-weight:900;
+    }
+
+    .answerNote{
+      margin-top:12px;
+      color:var(--muted);
+      line-height:1.45;
+      font-size:clamp(15px, 1.2vw, 20px);
+      max-width:1100px;
+    }
+
+    .yourAnswerBox{
+      margin-top:16px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.055);
+      border:1px solid rgba(215,180,106,.14);
+    }
+
+    .yourAnswerTitle{
+      color:var(--muted);
+      font-size:12px;
+      letter-spacing:.13em;
+      text-transform:uppercase;
+      font-weight:950;
+      margin-bottom:8px;
+    }
+
+    .yourAnswerLine{
+      color:var(--text);
+      font-size:15px;
+      line-height:1.45;
+      font-weight:750;
+    }
+
+    .yourAnswerLine span{
+      color:var(--gold-2);
+    }
+
+    .flagMini{
+      min-width:150px;
+      min-height:150px;
+      display:grid;
+      place-items:center;
+      font-size:88px;
+      border-radius:24px;
+      background:linear-gradient(180deg, rgba(20,16,23,.88), rgba(11,10,14,.74));
+      border:1px solid rgba(215,180,106,.2);
+      box-shadow:0 18px 42px rgba(0,0,0,.34);
+      backdrop-filter:blur(9px);
+      animation:flagFloat 3.2s ease-in-out infinite;
+    }
+
+    .flash{
+      position:absolute;
+      inset:0;
+      z-index:9;
+      pointer-events:none;
+      opacity:0;
+      background:radial-gradient(circle at center, rgba(242,223,172,.28), transparent 56%);
+    }
+
+    .flash.show{
+      animation:flash .65s ease-out both;
+    }
+
+    .startHint{
+      position:absolute;
+      inset:0;
+      z-index:7;
+      display:grid;
+      place-items:center;
+      pointer-events:none;
+      opacity:1;
+      transition:opacity .35s ease, transform .35s ease;
+    }
+
+    .startHint.hide{
+      opacity:0;
+      transform:translateY(10px);
+    }
+
+    .startHintBox{
+      max-width:760px;
+      margin:20px;
+      text-align:center;
+      padding:28px 32px;
+      border-radius:28px;
+      background:linear-gradient(180deg, rgba(20,16,23,.78), rgba(11,10,14,.68));
+      border:1px solid rgba(215,180,106,.2);
+      box-shadow:0 18px 42px rgba(0,0,0,.34);
+      backdrop-filter:blur(9px);
+      animation:hintPulse 3.5s ease-in-out infinite;
+    }
+
+    .startHintBox h2{
+      margin:0 0 10px;
+      font-size:clamp(34px, 4vw, 64px);
+      color:var(--gold-2);
+      line-height:1;
+    }
+
+    .startHintBox p{
+      margin:0;
+      color:var(--muted);
+      font-size:clamp(15px, 1.25vw, 20px);
+      line-height:1.45;
+      font-weight:700;
+    }
+
+    @keyframes bgMove{
+      from{ transform:translate3d(0,0,0); }
+      to{ transform:translate3d(52px,52px,0); }
+    }
+
+    @keyframes topDrop{
+      0%{ opacity:0; transform:translateY(-12px); }
+      100%{ opacity:1; transform:translateY(0); }
+    }
+
+    @keyframes arenaIn{
+      0%{ opacity:0; transform:scale(.985); filter:blur(8px); }
+      100%{ opacity:1; transform:scale(1); filter:blur(0); }
+    }
+
+    @keyframes sealGlow{
+      0%,100%{ box-shadow:0 0 0 2px rgba(215,180,106,.16), 0 0 18px rgba(215,180,106,.14), inset 0 0 14px rgba(0,0,0,.28); }
+      50%{ box-shadow:0 0 0 2px rgba(215,180,106,.22), 0 0 30px rgba(215,180,106,.25), inset 0 0 14px rgba(0,0,0,.28); }
+    }
+
+    @keyframes slowZoom{
+      from{ transform:scale(1.015); }
+      to{ transform:scale(1.055); }
+    }
+
+    @keyframes popTick{
+      0%{ transform:scale(.55); opacity:0; filter:blur(10px); }
+      25%{ transform:scale(1.12); opacity:1; filter:blur(0); }
+      55%{ transform:scale(.96); opacity:1; }
+      100%{ transform:scale(1); opacity:1; }
+    }
+
+    @keyframes shine{
+      0%{ transform:rotate(25deg) translateX(-120%); }
+      100%{ transform:rotate(25deg) translateX(120%); }
+    }
+
+    @keyframes answerLight{
+      0%{ transform:translateX(-100%); }
+      100%{ transform:translateX(100%); }
+    }
+
+    @keyframes flagFloat{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-6px); }
+    }
+
+    @keyframes flash{
+      0%{ opacity:0; }
+      25%{ opacity:1; }
+      100%{ opacity:0; }
+    }
+
+    @keyframes hintPulse{
+      0%,100%{ transform:translateY(0); box-shadow:0 18px 42px rgba(0,0,0,.34); }
+      50%{ transform:translateY(-5px); box-shadow:0 24px 54px rgba(0,0,0,.42); }
+    }
+
+    @media (max-width: 900px){
+      body{ overflow:auto; }
+
+      .app{
+        height:auto;
+        min-height:calc(100vh - 8px);
+        width:min(var(--maxw), calc(100% - 8px));
+        margin:4px auto;
+      }
+
+      .topbar{
+        align-items:stretch;
+        flex-direction:column;
+        border-radius:16px;
+        padding:9px;
+      }
+
+      .brandText h1,
+      .brandText .sub{
+        white-space:normal;
+      }
+
+      .controls{
+        justify-content:stretch;
+      }
+
+      .controls button{
+        flex:1 1 auto;
+      }
+
+      .arena{
+        min-height:82vh;
+        height:82vh;
+        border-radius:22px;
+      }
+
+      .topOverlay{
+        top:12px;
+        left:12px;
+        right:12px;
+        align-items:flex-start;
+      }
+
+      .answerOverlay{
+        left:12px;
+        right:12px;
+        bottom:12px;
+        grid-template-columns:1fr;
+      }
+
+      .flagMini{
+        min-width:0;
+        min-height:80px;
+        font-size:58px;
+      }
+
+      .answerCountry{
+        font-size:clamp(38px, 12vw, 72px);
+      }
+
+      .answerGov{
+        font-size:clamp(20px, 6vw, 34px);
+      }
+    }
+
+    @media (max-width: 560px){
+      .brand{
+        align-items:flex-start;
+      }
+
+      .seal{
+        width:32px;
+        height:32px;
+        flex-basis:32px;
+      }
+
+      .brandText h1{
+        font-size:20px;
+      }
+
+      .brandText .sub{
+        display:none;
+      }
+
+      button{
+        padding:8px 9px;
+        font-size:12px;
+      }
+
+      .topOverlay{
+        flex-direction:column;
+        gap:6px;
+      }
+
+      .pill{
+        font-size:12px;
+        padding:7px 10px;
+      }
+
+      .countNumber{
+        width:175px;
+        height:175px;
+      }
+
+      .answerCard{
+        padding:16px;
+        border-radius:20px;
+      }
+
+      .startHintBox{
+        padding:22px 20px;
+      }
+
+      .guessFormOverlay{
+        padding:12px;
+      }
+
+      .guessFormCard{
+        padding:18px 16px;
+        border-radius:22px;
+      }
+
+      .guessFields input{
+        font-size:15px;
+        padding:11px 12px;
+      }
+
+      .guessHint{
+        font-size:12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *,
+      *::before,
+      *::after{
+        animation:none !important;
+        transition:none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true"></div>
+
+        <div class="brandText">
+          <h1>Викторина: страна и форма правления</h1>
+          <div class="sub">Автоматический режим • Таймер 5 секунд • Ответ появляется сам</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btnPrimary" id="startBtn">Старт</button>
+        <button id="pauseBtn">Пауза</button>
+        <button id="nextBtn">Следующий</button>
+        <button class="btnDanger" id="resetBtn">Сброс</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="arena" id="arena">
+        <div class="imageWrap">
+          <img class="mainImage" id="mainImage" src="" alt="Флаг страны для викторины" />
+          <div class="fallbackFlag" id="fallbackFlag">🏳️</div>
+        </div>
+
+        <div class="shade"></div>
+        <div class="flash" id="flash"></div>
+
+        <div class="startHint" id="startHint">
+          <div class="startHintBox">
+            <h2>Готовы?</h2>
+            <p>Нажмите «Старт». Сайт покажет случайный флаг, запустит таймер и сам откроет правильный ответ.</p>
+          </div>
+        </div>
+
+        <div class="topOverlay">
+          <div class="topLeft">
+            <div class="pill" id="roundLabel">Раунд 0 <small>/ 12</small></div>
+            <div class="pill" id="modeLabel">Режим: ожидание</div>
+          </div>
+
+          <div class="topRight">
+            <div class="pill">Таймер: <span id="timerSmall">8</span></div>
+          </div>
+        </div>
+
+        <div class="bigCountdown" id="bigCountdown">
+          <div class="countNumber" id="countNumber">5</div>
+        </div>
+
+        <div class="guessFormOverlay" id="guessFormOverlay">
+          <div class="guessFormCard">
+            <div class="guessFormLabel">Ответ ученика</div>
+            <h2>Впишите данные по флагу</h2>
+
+            <div class="guessFields">
+              <label>
+                Название страны
+                <input id="guessCountry" type="text" placeholder="Например: Сирия" autocomplete="off" />
+              </label>
+
+              <label>
+                Форма правления
+                <input id="guessGov" type="text" placeholder="Например: республика / монархия" autocomplete="off" />
+              </label>
+
+              <label>
+                Чья колония / зависимость была
+                <input id="guessColony" type="text" placeholder="Например: Франции / Великобритании / Испании" autocomplete="off" />
+              </label>
+            </div>
+
+            <p class="guessHint">
+              Ответ можно вписывать во время таймера. Когда время закончится, сайт покажет правильный вариант.
+            </p>
+          </div>
+        </div>
+
+        <div class="answerOverlay" id="answerOverlay">
+          <div class="answerCard">
+            <div class="answerLabel">Правильный ответ</div>
+            <div class="answerCountry" id="answerCountry">—</div>
+            <div class="answerGov" id="answerGov">—</div>
+            <div class="answerColony" id="answerColony">—</div>
+            <div class="answerNote" id="answerNote">—</div>
+
+            <div class="yourAnswerBox" id="yourAnswerBox">
+              <div class="yourAnswerTitle">Ваш ответ</div>
+              <div class="yourAnswerLine">Страна: <span id="yourCountry">—</span></div>
+              <div class="yourAnswerLine">Форма правления: <span id="yourGov">—</span></div>
+              <div class="yourAnswerLine">Колония / зависимость: <span id="yourColony">—</span></div>
+            </div>
+          </div>
+
+          <div class="flagMini" id="flagMini">🏳️</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const quizItems = [
+      {
+        country: "Сирия",
+        flag: "🇸🇾",
+        image: "img/K1.png",
+        government: "Республика, во второй половине XX века — авторитарная президентская власть",
+        colony: "Была под французским мандатом",
+        note: "Независимость, союз с Египтом, приход Хафеза Асада."
+      },
+      {
+        country: "Ирак",
+        flag: "🇮🇶",
+        image: "img/K2.png",
+        government: "Республика, при Саддаме Хусейне — авторитарный режим",
+        colony: "Был под британским мандатом",
+        note: "Переворот 1958 года, нефть, война с Ираном, захват Кувейта."
+      },
+      {
+        country: "Ливан",
+        flag: "🇱🇧",
+        image: "img/K3.png",
+        government: "Парламентская республика",
+        colony: "Был под французским мандатом",
+        note: "Гражданские войны и этноконфессиональная напряжённость."
+      },
+      {
+        country: "Иордания",
+        flag: "🇯🇴",
+        image: "img/K4.png",
+        government: "Конституционная монархия",
+        colony: "Была под британским мандатом",
+        note: "Палестинская проблема и влияние арабо-израильских войн."
+      },
+      {
+        country: "Саудовская Аравия",
+        flag: "🇸🇦",
+        image: "img/K5.png",
+        government: "Абсолютная монархия",
+        colony: "Не была классической европейской колонией",
+        note: "Нефтяное богатство и рост влияния в мусульманском мире."
+      },
+      {
+        country: "ОАЭ",
+        flag: "🇦🇪",
+        image: "img/K6.png",
+        government: "Федерация эмиратов, монархическая модель",
+        colony: "До 1971 года находились под британским протекторатом",
+        note: "Созданы в 1971 году, важный торговый и финансовый центр."
+      },
+      {
+        country: "Турция",
+        flag: "🇹🇷",
+        image: "img/K7.png",
+        government: "Республика",
+        colony: "Не была колонией; возникла на основе бывшей Османской империи",
+        note: "Курс реформ, НАТО, переворот 1980 года, реформы Озала."
+      },
+      {
+        country: "Иран",
+        flag: "🇮🇷",
+        image: "img/K8.png",
+        government: "Исламская Республика",
+        colony: "Не был колонией, но испытывал сильное влияние Великобритании и России",
+        note: "После революции 1979 года усилилось влияние религиозных норм."
+      },
+      {
+        country: "Афганистан",
+        flag: "🇦🇫",
+        image: "img/K9.png",
+        government: "От монархии к республике и революционному режиму",
+        colony: "Формально не был колонией, но находился в сфере влияния крупных держав",
+        note: "Перевороты, ввод войск СССР, длительная война."
+      },
+      {
+        country: "Куба",
+        flag: "🇨🇺",
+        image: "img/K10.png",
+        government: "Социалистическая республика, революционная модель",
+        colony: "Была колонией Испании",
+        note: "Революция 1959 года, Фидель Кастро, Карибский кризис."
+      },
+      {
+        country: "Мексика",
+        flag: "🇲🇽",
+        image: "img/K11.png",
+        government: "Федеративная республика, реформистский путь",
+        colony: "Была колонией Испании",
+        note: "Рост промышленности, сильный государственный сектор."
+      },
+      {
+        country: "Чили",
+        flag: "🇨🇱",
+        image: "img/K12.png",
+        government: "Республика; в 1973–1989 годах — военная диктатура",
+        colony: "Была колонией Испании",
+        note: "Альенде, переворот 1973 года, режим Пиночета."
+      }
+    ];
+
+    const COUNTDOWN_FROM = 15;
+    const ANSWER_SHOW_MS = 4600;
+
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const arena = document.getElementById("arena");
+    const mainImage = document.getElementById("mainImage");
+    const fallbackFlag = document.getElementById("fallbackFlag");
+    const bigCountdown = document.getElementById("bigCountdown");
+    const countNumber = document.getElementById("countNumber");
+    const answerOverlay = document.getElementById("answerOverlay");
+    const answerCountry = document.getElementById("answerCountry");
+    const answerGov = document.getElementById("answerGov");
+    const answerColony = document.getElementById("answerColony");
+    const answerNote = document.getElementById("answerNote");
+    const flagMini = document.getElementById("flagMini");
+    const flash = document.getElementById("flash");
+    const roundLabel = document.getElementById("roundLabel");
+    const modeLabel = document.getElementById("modeLabel");
+    const timerSmall = document.getElementById("timerSmall");
+    const startHint = document.getElementById("startHint");
+
+    const guessFormOverlay = document.getElementById("guessFormOverlay");
+    const guessCountry = document.getElementById("guessCountry");
+    const guessGov = document.getElementById("guessGov");
+    const guessColony = document.getElementById("guessColony");
+
+    const yourCountry = document.getElementById("yourCountry");
+    const yourGov = document.getElementById("yourGov");
+    const yourColony = document.getElementById("yourColony");
+
+    let deck = [];
+    let currentItem = null;
+    let running = false;
+    let paused = false;
+    let round = 0;
+    let countdown = COUNTDOWN_FROM;
+    let countdownTimer = null;
+    let answerTimer = null;
+
+    let userAnswer = {
+      country: "",
+      government: "",
+      colony: ""
+    };
+
+    function shuffle(array){
+      const arr = [...array];
+
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+
+      return arr;
+    }
+
+    function makeDeck(){
+      deck = shuffle(quizItems);
+    }
+
+    function clearTimers(){
+      if(countdownTimer) clearInterval(countdownTimer);
+      if(answerTimer) clearTimeout(answerTimer);
+
+      countdownTimer = null;
+      answerTimer = null;
+    }
+
+    function setMode(text){
+      modeLabel.textContent = text;
+    }
+
+    function showFlash(){
+      flash.classList.remove("show");
+      void flash.offsetWidth;
+      flash.classList.add("show");
+    }
+
+    function clearGuessForm(){
+      guessCountry.value = "";
+      guessGov.value = "";
+      guessColony.value = "";
+
+      userAnswer = {
+        country: "",
+        government: "",
+        colony: ""
+      };
+    }
+
+    function captureGuess(){
+      userAnswer = {
+        country: guessCountry.value.trim() || "—",
+        government: guessGov.value.trim() || "—",
+        colony: guessColony.value.trim() || "—"
+      };
+    }
+
+    function setImage(item){
+      fallbackFlag.textContent = item.flag;
+      fallbackFlag.classList.remove("show");
+
+      mainImage.style.display = "block";
+      mainImage.src = item.image;
+      mainImage.alt = `Флаг: ${item.country}`;
+
+      mainImage.onerror = () => {
+        mainImage.style.display = "none";
+        fallbackFlag.classList.add("show");
+      };
+    }
+
+    function nextRound(){
+      clearTimers();
+
+      if(!running || paused) return;
+
+      if(deck.length === 0){
+        makeDeck();
+      }
+
+      currentItem = deck.shift();
+      round++;
+      countdown = COUNTDOWN_FROM;
+
+      startHint.classList.add("hide");
+
+      arena.classList.remove("revealed");
+      arena.classList.add("guessing");
+
+      answerOverlay.classList.remove("show");
+      bigCountdown.classList.add("show");
+
+      clearGuessForm();
+      guessFormOverlay.classList.add("show");
+
+      setImage(currentItem);
+
+      countNumber.textContent = countdown;
+      timerSmall.textContent = countdown;
+      roundLabel.innerHTML = `Раунд ${round} <small>/ ${quizItems.length}</small>`;
+      setMode("Режим: вопрос");
+
+      showFlash();
+
+      setTimeout(() => {
+        if(running && !paused){
+          guessCountry.focus();
+        }
+      }, 250);
+
+      countdownTimer = setInterval(() => {
+        countdown--;
+
+        if(countdown <= 0){
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          revealAnswer();
+          return;
+        }
+
+        countNumber.textContent = countdown;
+        timerSmall.textContent = countdown;
+
+        countNumber.style.animation = "none";
+        void countNumber.offsetWidth;
+        countNumber.style.animation = "";
+      }, 1000);
+    }
+
+    function revealAnswer(){
+      if(!currentItem) return;
+
+      captureGuess();
+      guessFormOverlay.classList.remove("show");
+
+      arena.classList.remove("guessing");
+      arena.classList.add("revealed");
+
+      bigCountdown.classList.remove("show");
+      answerOverlay.classList.add("show");
+
+      answerCountry.textContent = currentItem.country;
+      answerGov.textContent = currentItem.government;
+      answerColony.textContent = currentItem.colony;
+      answerNote.textContent = currentItem.note;
+      flagMini.textContent = currentItem.flag;
+
+      yourCountry.textContent = userAnswer.country;
+      yourGov.textContent = userAnswer.government;
+      yourColony.textContent = userAnswer.colony;
+
+      timerSmall.textContent = "✓";
+      setMode("Режим: ответ");
+
+      showFlash();
+
+      answerTimer = setTimeout(() => {
+        if(running && !paused){
+          nextRound();
+        }
+      }, ANSWER_SHOW_MS);
+    }
+
+    function startGame(){
+      if(running && paused){
+        paused = false;
+        nextRound();
+        return;
+      }
+
+      running = true;
+      paused = false;
+      round = 0;
+      makeDeck();
+      nextRound();
+    }
+
+    function pauseGame(){
+      if(!running) return;
+
+      paused = !paused;
+
+      if(paused){
+        clearTimers();
+        bigCountdown.classList.remove("show");
+        setMode("Режим: пауза");
+      }else{
+        nextRound();
+      }
+    }
+
+    function manualNext(){
+      if(!running){
+        running = true;
+        paused = false;
+        makeDeck();
+      }
+
+      paused = false;
+      nextRound();
+    }
+
+    function resetGame(){
+      clearTimers();
+
+      running = false;
+      paused = false;
+      round = 0;
+      countdown = COUNTDOWN_FROM;
+      currentItem = null;
+      deck = [];
+
+      mainImage.removeAttribute("src");
+      mainImage.style.display = "block";
+
+      fallbackFlag.classList.remove("show");
+      fallbackFlag.textContent = "🏳️";
+
+      arena.classList.remove("guessing", "revealed");
+      bigCountdown.classList.remove("show");
+      answerOverlay.classList.remove("show");
+      guessFormOverlay.classList.remove("show");
+      startHint.classList.remove("hide");
+
+      clearGuessForm();
+
+      countNumber.textContent = COUNTDOWN_FROM;
+      timerSmall.textContent = COUNTDOWN_FROM;
+      roundLabel.innerHTML = `Раунд 0 <small>/ ${quizItems.length}</small>`;
+      setMode("Режим: ожидание");
+
+      answerCountry.textContent = "—";
+      answerGov.textContent = "—";
+      answerColony.textContent = "—";
+      answerNote.textContent = "—";
+      flagMini.textContent = "🏳️";
+
+      yourCountry.textContent = "—";
+      yourGov.textContent = "—";
+      yourColony.textContent = "—";
+    }
+
+    function isTypingTarget(element){
+      if(!element) return false;
+
+      const tag = element.tagName.toLowerCase();
+
+      return tag === "input" || tag === "textarea" || element.isContentEditable;
+    }
+
+    startBtn.addEventListener("click", startGame);
+    pauseBtn.addEventListener("click", pauseGame);
+    nextBtn.addEventListener("click", manualNext);
+    resetBtn.addEventListener("click", resetGame);
+
+    document.addEventListener("keydown", (e) => {
+      if(isTypingTarget(document.activeElement)){
+        return;
+      }
+
+      if(e.code === "Space"){
+        e.preventDefault();
+
+        if(!running){
+          startGame();
+        }else{
+          pauseGame();
+        }
+      }
+
+      if(e.key === "ArrowRight"){
+        manualNext();
+      }
+
+      if(e.key.toLowerCase() === "r"){
+        resetGame();
+      }
+    });
+
+    quizItems.forEach(item => {
+      const img = new Image();
+      img.src = item.image;
+    });
+
+    makeDeck();
+    setMode("Режим: ожидание");
+  </script>
+</body>
+</html>
